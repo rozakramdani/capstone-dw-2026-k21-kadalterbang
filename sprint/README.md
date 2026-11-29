@@ -1,3 +1,5 @@
-# Catatan sprint (opsional)
+# Catatan Sprint
 
-Log Sprint resmi ditulis di Workbench (Papan Tim). Folder ini untuk catatan kerja per sprint per anggota: `sprint/<nama-sprint>/<nim>.md`.
+## Sprint Goal — Sprint 2
+
+Sprint 2 menyelesaikan pembentukan panel Gold, penyimpanan Silver dan Gold di SQL, serta rekonsiliasi seri nasional BPS dengan pembanding WDI beserta penjelasan selisih.

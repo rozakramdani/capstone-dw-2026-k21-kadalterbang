@@ -7,7 +7,7 @@ pustaka standar Python, sehingga mudah direproduksi untuk skala data proyek ini.
 tabel ada di `src/gold/skema_sql.sql`; kolom numerik, teks, integer, dan nilai nullable
 dinyatakan secara eksplisit. Kunci primer mengikuti grain tiap tabel: sumber/seri/wilayah/
 periode/rincian/berkas untuk Silver, wilayah/periode/seri untuk panel, dan periode/seri
-untuk tabel nasional serta rekonsiliasi.
+untuk tabel nasional serta kombinasi periode-seri utama-seri pembanding pada rekonsiliasi.
 
 SQLite dipilih untuk prototipe dan alur kerja lokal, bukan sebagai klaim bahwa ia terbaik
 untuk semua skala. DuckDB lebih sesuai bila analisis kolumnar besar dan kueri langsung ke
@@ -32,12 +32,12 @@ Jalankan pipeline setelah data mentah tersedia:
 python pipeline.py
 ```
 
-Pipeline membentuk Silver, panel, tabel nasional, lalu memuat Silver dan Gold beserta
-`reports/tables/rekonsiliasi_nasional.csv` ke `data/gold/warehouse.sqlite3`. Pemuatan
+Pipeline membentuk Silver, panel, tabel nasional, dan rekonsiliasi Gold, lalu memuat
+keempat artefak Parquet ke `data/gold/warehouse.sqlite3`. Pemuatan
 memvalidasi skema Silver, kunci unik setiap tabel, flag ketersediaan panel, menjalankan
 penggantian isi secara transaksional, dan membandingkan jumlah baris SQL dengan artefak
-masing-masing. Hasil uji pipeline: 2.002 baris Silver, 1.558 panel, 55 nasional, dan 55
-rekonsiliasi. Berkas SQLite diabaikan Git dan dapat dibangun ulang.
+masing-masing. Hasil uji pipeline: 2.002 baris Silver, 1.558 panel, 55 nasional, dan 30
+rekonsiliasi (5 periode berpasangan). Berkas SQLite diabaikan Git dan dapat dibangun ulang.
 
 Silver mencakup 1.988 baris BPS dan 14 baris WDI; laporan Tahap 3 yang menyebut 1.988
 hanya menghitung seri BPS. Tidak ada baris yang hilang atau ganda pada pemuatan SQL.

@@ -38,14 +38,15 @@ dan World Bank, World Development Indicators. Lisensi basis data turunan mengiku
 `python pipeline.py` memuat empat tabel SQLite ke `data/gold/warehouse.sqlite3` setelah seluruh
 Parquet dan tabel rekonsiliasi terbentuk. DDL bertipe eksplisit ada di `src/gold/skema_sql.sql`:
 `silver_observasi` (PK sumber-seri-wilayah-periode-rincian-berkas), `panel_provinsi` (PK
-wilayah-periode-seri), `tabel_nasional` dan `rekonsiliasi_nasional` (PK periode-seri).
+wilayah-periode-seri), `tabel_nasional` (PK periode-seri) dan `rekonsiliasi_nasional` (PK
+periode-seri_utama-seri_pembanding).
 Panel menyimpan nilai kosong sebagai SQL `NULL` dan flag ketersediaan/anomali sebagai integer
 boolean. Setiap pemuatan mengganti isi tabel dalam satu transaksi dan memverifikasi jumlah baris
 SQL terhadap artefak sumbernya.
 
 Pada keluaran kasus ini, SQLite memuat 2.002 baris Silver, 1.558 baris panel Gold, 55 baris
-tabel nasional, dan 55 baris rekonsiliasi; jumlah setiap tabel sama dengan Parquet Silver/panel/
-tabel nasional atau CSV rekonsiliasi yang bersangkutan. SQLite cocok untuk skala proyek dan
+tabel nasional, dan 30 baris rekonsiliasi; jumlah setiap tabel sama dengan Parquet sumbernya.
+Rekonsiliasi memiliki 5 periode berpasangan dan 25 tanpa pasangan. SQLite cocok untuk skala proyek dan
 pipeline lokal karena tidak membutuhkan server dan dapat direproduksi dengan pustaka standar.
 Tabel bertipe dan PK eksplisit memudahkan pemeriksaan kunci, konsistensi tipe, serta kueri
 lintas seri/wilayah/periode; DuckDB lebih tepat bila prioritasnya analitik kolumnar besar atau

@@ -241,6 +241,17 @@ def jalankan(silver, gold, rekonsiliasi=None):
         f"- Jumlah aturan: {len(laporan)}",
         f"- Aturan lolos: {aturan_lolos}",
         "",
+        "## Ringkasan Data yang Divalidasi",
+        "",
+        f"- Panel Gold: {len(gold)} baris ({int(gold['tersedia'].sum())} terisi).",
+        (
+            f"- Rekonsiliasi nasional: {len(rekonsiliasi)} baris "
+            f"({int(rekonsiliasi['berpasangan'].sum())} periode berpasangan)."
+            if rekonsiliasi is not None
+            else "- Rekonsiliasi nasional: belum dijalankan."
+        ),
+        f"- Validasi: {aturan_lolos}/{len(laporan)} aturan lolos.",
+        "",
         "## Hasil Pemeriksaan",
         "",
         *laporan,

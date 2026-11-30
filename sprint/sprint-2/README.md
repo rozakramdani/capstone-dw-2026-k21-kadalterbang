@@ -12,6 +12,22 @@ Melengkapi Tahap 4–6 pada pipeline data:
 
 ## Hasil Gabungan
 
+### Pull request dan tinjauan integrasi
+
+PR berikut sudah ter-merge ke `main` dan menjadi jalur integrasi pekerjaan utama tiap
+anggota. Tinjauan pasca-merge di bawah dilakukan dengan memeriksa keluaran pipeline dan
+artefak pada basis `main`; endpoint GitHub tidak menunjukkan submission review formal
+untuk PR-PR ini, jadi catatan ini bukan klaim approval formal di GitHub.
+
+| Anggota | Pekerjaan Sprint 2 | PR ter-merge | Hasil tinjauan pasca-merge |
+|---|---|---:|---|
+| Danil Nur Fadillah (124450103) | Aturan pemilihan Gold | [#35](https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang/pull/35) | Pemilihan Gold terintegrasi; pipeline menghasilkan panel 1.558 baris dan seluruh validasi lolos. |
+| Muhammad Daffa Arrafi (124450120) | Panel Gold provinsi | [#36](https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang/pull/36) | Panel berisi 1.315 nilai tersedia dan 243 sel kosong; pemeriksaan kunci panel lolos. |
+| Rozak Ramdani (124450100) | Tabel nasional Gold | [#37](https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang/pull/37) | Tabel nasional berisi 55 baris; seluruh 55 nilai terbit dan validasi lineage pipeline lolos. |
+| Andra Ilham Bintang (124450060) | Integrasi tabel ke SQLite | [#45](https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang/pull/45) | Tinjauan menemukan tabel rekonsiliasi SQL masih membaca CSV Sprint 1 (55 baris), bukan Gold Parquet (30 baris). Perbaikannya ada di worktree saat ini dan masih perlu PR untuk masuk `main`. |
+| Ahmad Bimo Akbar Arkana Putra (124450113) | Tabel rekonsiliasi nasional | [#39](https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang/pull/39) | Gold rekonsiliasi berisi 30 baris, termasuk 5 periode berpasangan; kategori pada pasangan lolos validasi. |
+| Layina Ropiqo (124450016) | Validasi Gold dan rekonsiliasi | [#40](https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang/pull/40) | Seluruh 10 aturan validasi lolos pada pipeline. |
+
 ### Capaian lintas anggota
 
 - **Layina Ropiqo (124450016)** melanjutkan aturan validasi Silver dan Gold, menambahkan pemeriksaan kunci panel, konsistensi satuan, pasangan data Silver–Gold, dan kategori rekonsiliasi, lalu mengintegrasikannya ke pipeline serta memperbarui laporan dan metrik. Seluruh 10 aturan validasi dilaporkan berhasil.
@@ -28,6 +44,8 @@ Pipeline membentuk grid panel provinsi × periode × indikator untuk enam seri B
 ### Keluaran Tahap 5
 
 Pipeline menyimpan data Silver dan Gold ke SQLite melalui DDL bertipe eksplisit dan primary key sesuai grain. Penyimpanan SQL dipilih untuk struktur tipe, kunci relasional, dan kueri lintas tabel pada skala proyek lokal. JSON mentah tetap dipertahankan sebagai arsip Bronze, sedangkan database SQLite merupakan artefak turunan yang dapat dibangun ulang dan tidak disimpan sebagai berkas Git.
+
+Setelah sinkronisasi pemuat SQL dengan Parquet Gold, tabel `rekonsiliasi_nasional` berisi 30 baris yang sama dengan artefak Gold (5 berpasangan dan 25 tanpa pasangan), bukan 55 baris dari CSV rekonsiliasi Sprint 1. Perubahan pemuat ini belum ter-merge ke `main`.
 
 ### Keluaran Tahap 6
 

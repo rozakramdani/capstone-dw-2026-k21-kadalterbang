@@ -10,6 +10,25 @@ Melengkapi Tahap 4–6 pada pipeline data:
 2. Menyimpan Silver dan Gold dalam SQL beserta alasan pemilihan penyimpanan tersebut (Tahap 5).
 3. Membentuk tabel rekonsiliasi seri utama BPS versus pembanding nasional WDI serta menjelaskan selisih dan batas interpretasinya (Tahap 6).
 
+Goal di atas juga dicatat pada Papan Tim dan dipertahankan sama pada `sprint/README.md` agar jejak Goal, repo, dan peninjauan dosen konsisten.
+
+## Bukti Demo Sprint 2
+
+- **Tautan rekaman:** [Demo Sprint 2](https://drive.google.com/file/d/1nnO4kD9O3rcLBQzp1-NFL2MCJhdBwK6P/view)
+- **Bukti unggah:** aktivitas Papan Tim mencatat lampiran tautan pada 29 Nov 2026 pukul 22.58 WIB, sebelum tenggat demo 29 Nov.
+- **Berkas:** `demo sprint 2 .mp4`
+- **Isi yang ditunjukkan:** pembentukan panel/profil Gold, penyimpanan Silver dan Gold pada SQLite beserta alasannya, rekonsiliasi BPS–WDI beserta kategori dan batas interpretasi, serta hasil `python pipeline.py`.
+
+Rekaman dapat diperiksa melalui tautan Google Drive di atas dan dipasangkan sebagai bukti materi Demo pada peninjauan Papan Tim.
+
+## Pengecekan Definition of Done
+
+| Butir DoD Sprint 2 | Bukti dari jejak Papan Tim dan repo |
+|---|---|
+| Sprint Goal Sprint 2 terisi | Aktivitas mencatat Goal pada 29 Nov 2026; tujuan tercantum identik pada bagian Sprint Goal dan `sprint/README.md` |
+| Log Sprint semua anggota terisi | Enam berkas `sprint/sprint-2/<NIM>.md` memuat tiga kolom: Apa yang sudah diselesaikan, Apa yang akan dilakukan selanjutnya, dan Kendala |
+| Demo Sprint 2 diunggah paling lambat 29 Nov | Rekaman Google Drive terlampir pada Papan Tim pada 29 Nov 2026 pukul 22.58 WIB |
+
 ## Hasil Gabungan
 
 ### Pull request dan tinjauan integrasi

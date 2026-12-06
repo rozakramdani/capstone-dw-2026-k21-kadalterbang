@@ -10,7 +10,7 @@ Melengkapi Tahap 4–6 pada pipeline data:
 2. Menyimpan Silver dan Gold dalam SQL beserta alasan pemilihan penyimpanan tersebut (Tahap 5).
 3. Membentuk tabel rekonsiliasi seri utama BPS versus pembanding nasional WDI serta menjelaskan selisih dan batas interpretasinya (Tahap 6).
 
-Goal di atas juga dicatat pada Papan Tim dan dipertahankan sama pada `sprint/README.md` agar jejak Goal, repo, dan peninjauan dosen konsisten.
+Goal Sprint 2 dicatat pada Papan Tim dan dirinci pada README sprint ini. `sprint/README.md` berfungsi sebagai indeks ringkasan tujuan Sprint 0-3.
 
 ## Bukti Demo Sprint 2
 
@@ -25,7 +25,7 @@ Rekaman dapat diperiksa melalui tautan Google Drive di atas dan dipasangkan seba
 
 | Butir DoD Sprint 2 | Bukti dari jejak Papan Tim dan repo |
 |---|---|
-| Sprint Goal Sprint 2 terisi | Aktivitas mencatat Goal pada 29 Nov 2026; tujuan tercantum identik pada bagian Sprint Goal dan `sprint/README.md` |
+| Sprint Goal Sprint 2 terisi | Aktivitas mencatat Goal pada 29 Nov 2026; tujuan lengkap tercantum pada bagian Sprint Goal README ini dan diringkas pada `sprint/README.md` |
 | Log Sprint semua anggota terisi | Enam berkas `sprint/sprint-2/<NIM>.md` memuat tiga kolom: Apa yang sudah diselesaikan, Apa yang akan dilakukan selanjutnya, dan Kendala |
 | Demo Sprint 2 diunggah paling lambat 29 Nov | Rekaman Google Drive terlampir pada Papan Tim pada 29 Nov 2026 pukul 22.58 WIB |
 

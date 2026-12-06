@@ -59,9 +59,9 @@ JSON mentah tetap dipertahankan sebagai Bronze karena mempertahankan bentuk resp
 asli saat format sumber berubah. Namun, skema JSON yang bervariasi tidak memberi batasan tipe dan
 kunci relasional setegas SQL, sehingga kurang praktis untuk validasi dan analisis tabel. Pilihan
 ini sengaja berlapis: dokumen mentah untuk arsip/lineage, SQL bertipe untuk Silver dan Gold yang
-telah dinormalisasi. Database SQLite dapat dibangun ulang oleh pipeline. Berkas
-`data/gold/warehouse.sqlite3` saat ini juga terlacak di Git; entri `.gitignore` tidak menghapus
-berkas yang sudah terlacak.
+telah dinormalisasi. Database SQLite adalah keluaran turunan dan dapat dibangun ulang oleh
+pipeline. Berkas database yang sebelumnya terlacak telah dihapus dari versi repo terbaru;
+`.gitignore` mengabaikan database hasil build lokal.
 
 ## Masalah data dan penanganannya
 
@@ -188,7 +188,8 @@ tidak termasuk. Pipeline menghasilkan 2.002 baris Silver, 1.558 sel panel (1.315
 baris nasional, dan 30 baris rekonsiliasi; hasil SQLite saat itu masing-masing cocok dengan
 Parquet. Ini bukan pengukuran setup pada komputer baru.
 
-Perintah reproduksi di bawah sama dengan bagian "Reproduksi penuh kasus tim" pada `README.md`:
+Perintah reproduksi di bawah sama dengan bagian "Perintah reproduksi satu blok (Bash)" pada
+`README.md`:
 
 ```bash
 git clone https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang.git && cd capstone-dw-2026-k21-kadalterbang

@@ -107,6 +107,17 @@ capstone-data-wrangling/
 
 ## Cara Menjalankan Ulang
 
+### Perintah reproduksi satu blok (Bash)
+
+```bash
+git clone https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang.git && cd capstone-dw-2026-k21-kadalterbang
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python unduh_data.py --kasus 21
+python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
+```
+
 ### 1. Clone repository
 
 ```powershell

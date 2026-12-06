@@ -23,6 +23,22 @@ python unduh_data.py --kasus <N>        # N = nomor di kartu Kasus tim
 `data/raw/MANIFEST.csv`. Baca `data/KASUS.md`: seri utama, pembanding, dan hal yang perlu
 diperhatikan untuk kasus Anda. `data/raw/` tidak di-commit; anggota lain cukup mengunduh ulang.
 
+### Reproduksi penuh kasus tim
+
+```bash
+git clone https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang.git && cd capstone-dw-2026-k21-kadalterbang
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python unduh_data.py --kasus 21
+python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
+```
+
+Di Windows PowerShell, aktivasi environment dapat dijalankan dengan
+`.venv\Scripts\Activate.ps1`. Pipeline membangun ulang Silver dan Gold dari data mentah yang
+diunduh; hasil pemeriksaan skema harus menunjukkan 2.002 baris, 8 seri, 39 wilayah, dan
+11 berkas sumber.
+
 ## Struktur
 
 ```text
@@ -79,7 +95,8 @@ diperbarui.
   tabel nasional 55 baris, dan rekonsiliasi nasional 30 baris; seluruh 10 aturan validasi lolos.
 - **Tahap 5 SQL**: `python pipeline.py` juga memuat Silver, panel Gold, tabel nasional, dan
   rekonsiliasi ke `data/gold/warehouse.sqlite3` dengan DDL bertipe eksplisit di
-  `src/gold/skema_sql.sql`; basis data ini diabaikan Git dan dapat dibangun ulang. Alasan
+  `src/gold/skema_sql.sql`; basis data dapat dibangun ulang. Entri `.gitignore` mengabaikan
+  berkas baru, tetapi database yang sudah ada saat ini tetap terlacak di Git. Alasan
   pemilihan serta perbandingan dengan JSON dicatat di `reports/tim.md` bagian Data dan lineage.
 - **Kelengkapan panel**: `python pipeline.py` membentuk grid 38 provinsi untuk tahun terbit tiap
   seri, menyimpan baris Indonesia secara terpisah, dan menulis matriks kelengkapan ke

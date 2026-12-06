@@ -41,3 +41,5 @@ rekonsiliasi (5 periode berpasangan). Berkas SQLite diabaikan Git dan dapat diba
 
 Silver mencakup 1.988 baris BPS dan 14 baris WDI; laporan Tahap 3 yang menyebut 1.988
 hanya menghitung seri BPS. Tidak ada baris yang hilang atau ganda pada pemuatan SQL.
+Berkas `data/gold/warehouse.sqlite3` dapat dibangun ulang dan saat ini terlacak di Git;
+entri `.gitignore` hanya mengabaikan berkas baru, bukan menghapus berkas yang sudah terlacak.

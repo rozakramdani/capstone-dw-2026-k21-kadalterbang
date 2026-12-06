@@ -18,13 +18,15 @@ berbeda definisi dan dipakai sebagai konteks, bukan sebagai selisih langsung.
 
 Paket kasus 21 menyediakan data BPS dan WDI yang diambil pada 17–20 Oktober 2026. Data BPS
 mencakup CSV/JSON dan manifest asal; data WDI mencakup JSON data serta metadata indikator.
-Catatan Sprint 1 mencatat 26 berkas mentah cocok dengan `data/raw/MANIFEST.csv`, menghasilkan
-4.261 baris ekstraksi. `data/raw/` tidak disimpan di repo; data dapat diunduh kembali dengan
+Paket berisi 26 berkas mentah dalam dua format data, dan ekstraksi menghasilkan 4.261 baris.
+Angka unduh/ekstraksi tercatat pada `results/124450100/metrics.json` dan catatan Sprint 1;
+berkas mentah serta manifest unduh tidak di-commit, sehingga keduanya dibangun kembali dengan
 `python unduh_data.py --kasus 21`.
 
-Pembaca ekstraksi menambahkan `_berkas_raw` dan `_sha256_raw` pada setiap baris. Nilai hash diambil
-dari manifest dengan `src.common.manifest`, bukan ditulis manual. Pipeline memeriksa hash berkas
-dan memastikan seluruh jalur di manifest berhasil dibaca. Silver saat ini berisi 2.002 baris,
+Pembaca ekstraksi membentuk `_berkas_raw` sebagai jalur relatif berkas di bawah `data/raw/` dan
+`_sha256_raw` sebagai hash SHA-256 yang dicocokkan dengan manifest melalui
+`src.common.manifest`; hash tidak ditulis manual. Pipeline memeriksa hash berkas dan memastikan
+seluruh jalur di manifest berhasil dibaca. Silver saat ini berisi 2.002 baris,
 delapan seri, 39 kode wilayah (38 provinsi dan Indonesia), serta 11 berkas sumber yang menghasilkan
 observasi. Struktur ini mempertahankan sumber, periode, rincian, satuan, dan lineage tanpa
 mencampurkan nilai BPS dan WDI.
@@ -57,10 +59,24 @@ JSON mentah tetap dipertahankan sebagai Bronze karena mempertahankan bentuk resp
 asli saat format sumber berubah. Namun, skema JSON yang bervariasi tidak memberi batasan tipe dan
 kunci relasional setegas SQL, sehingga kurang praktis untuk validasi dan analisis tabel. Pilihan
 ini sengaja berlapis: dokumen mentah untuk arsip/lineage, SQL bertipe untuk Silver dan Gold yang
-telah dinormalisasi. Berkas SQLite merupakan keluaran turunan, tidak di-commit; tabel dapat
-dibangun ulang dari artefak repo dan data mentah.
+telah dinormalisasi. Database SQLite dapat dibangun ulang oleh pipeline. Berkas
+`data/gold/warehouse.sqlite3` saat ini juga terlacak di Git; entri `.gitignore` tidak menghapus
+berkas yang sudah terlacak.
 
 ## Masalah data dan penanganannya
+
+Tabel berikut merangkum hitungan dari Gold dan `log-keputusan.csv`. Hitungan pada operasi format
+dapat tumpang tindih karena satu baris dapat mengalami lebih dari satu standardisasi; angka
+tersebut tidak dijumlahkan sebagai baris unik.
+
+| Masalah | Baris/sel terdampak | Keputusan penanganan | Alternatif yang ditolak | ID log |
+|---|---:|---|---|---|
+| Missing pada panel | 243 dari 1.558 sel grid provinsi | Pertahankan kosong/null; hanya hitung periode terbit. Indonesia dipisahkan dari denominator 38 provinsi. | Mengisi nol, interpolasi, membawa nilai tahun lain, atau membagi nilai Papua ke provinsi pemekaran. | K-010–K-016 |
+| Outlier | 70 kandidat `outlier_asli` dari 71 kandidat lintas snapshot | Tandai sebagai kandidat dan pertahankan nilai; tidak ada galat input yang terbukti. | Menghapus atau mengoreksi nilai otomatis berdasarkan IQR/Z-score. | K-004, K-019, K-020, K-027 |
+| Patahan seri | 2 indikasi tahunan (`var1410` 2020 dan 2022); 68 sel provinsi Gold ditandai | Tandai sebagai indikasi perubahan serentak, bukan bukti perubahan metode; nilai tidak dikoreksi. | Menganggapnya outlier provinsi independen atau mengubah/menghapus nilainya. | K-021, K-027 |
+| Duplikat/snapshot | 1.988 salinan format dalam snapshot yang sama dihapus; 632 baris snapshot lama tetap disimpan di Silver tetapi tidak dipilih ke Gold | Deduplikasi memakai kunci observasi dan tanggal snapshot; versi snapshot berbeda tetap dipertahankan. Dari 632 observasi berpasangan antar-snapshot, 0 nilainya berubah. | Melebur snapshot berbeda karena nilainya sama atau menghapus nilai berbeda sebagai duplikat. | K-018, K-024 |
+| Format dan metadata | 3.976 baris untuk pengisian sumber dan penyeragaman nama kolom; 1.988 baris untuk normalisasi periode; 8 seri untuk koreksi katalog | Isi `sumber` dari jalur berkas, petakan kolom mentah ke skema 11 kolom Silver, gunakan tahun observasi sebagai periode, dan koreksi satuan/kode SDG dari metadata. | Membiarkan sumber kosong/nama kolom mentah; memakai label frekuensi "Tahun" sebagai periode; mempertahankan unit/kode tanpa verifikasi. | K-006–K-009, K-022 |
+| Wilayah | 0 baris dihapus oleh pemetaan; 41 baris Indonesia dipisahkan dari panel provinsi | Standarkan ke 38 provinsi dan kode BPS × 100; kode `9999` disimpan sebagai agregat Indonesia terpisah. | Memakai kode sumber apa adanya, kembali ke 34 provinsi, atau menggabungkan provinsi baru ke Papua induk. | K-001, K-010 |
 
 ### Celah panel
 
@@ -157,29 +173,48 @@ tetapi selisihnya kosong; angka selisih hanya tersedia untuk lima periode pada t
 
 ## Validasi dan reproduksibilitas
 
-Jalankan `python unduh_data.py --kasus 21`, lalu `python pipeline.py`. Pipeline memeriksa
-MANIFEST, menjalankan ekstraksi, membentuk Silver, profil, dan grid panel. Catatan Sprint 1
-Rozak melaporkan 26 berkas cocok dan 4.261 baris mentah saat pipeline dijalankan. Uji ulang
-`python -m src.common.skema data/silver/silver.parquet` pada data yang tersedia menghasilkan
+Aturan validasi yang dijalankan pipeline mencakup kelengkapan skema Silver, rentang nilai persen,
+keunikan kunci Silver, konsistensi satuan, keunikan Gold setelah pemilihan snapshot, pemisahan
+`var1410`/`var1831`, keunikan kunci panel, konsistensi satuan Gold, pasangan sel Gold–Silver, dan
+kategori rekonsiliasi. Hasilnya **10/10 aturan lolos**; rinciannya ada di `reports/validasi.md`.
+Uji `python -m src.common.skema data/silver/silver.parquet` menghasilkan
 **LOLOS: 2.002 baris, 8 seri, 39 wilayah, 11 berkas sumber**. Pemeriksaan ini memvalidasi kolom
 wajib, kunci, tipe nilai, format periode, dan lineage manifest.
 
-Validasi tersebut adalah pemeriksaan skema Silver, bukan validasi Pandera/Great Expectations.
-Durasi pipeline dari nol tidak dicatat. Belum ada hasil benchmark Pandas vs DuckDB/Dask atau
-pemrosesan arsip WDI 142 rilis di keluaran repo; keduanya tetap perlu dikerjakan/didokumentasikan.
-`docs/data-dictionary.md` juga masih berupa kerangka dan perlu dilengkapi dengan tipe, rentang,
-serta aturan kolom aktual.
+Pada 6 Desember 2026, `python pipeline.py` selesai dalam **13,32 detik** pada Windows dengan Python
+3.13.8. Pengukuran ini adalah waktu proses pipeline dari data mentah yang sudah tersedia, dengan
+dependensi sudah terpasang; waktu clone, pembuatan environment, instalasi paket, dan unduh data
+tidak termasuk. Pipeline menghasilkan 2.002 baris Silver, 1.558 sel panel (1.315 terisi), 55
+baris nasional, dan 30 baris rekonsiliasi; hasil SQLite saat itu masing-masing cocok dengan
+Parquet. Ini bukan pengukuran setup pada komputer baru.
+
+Perintah reproduksi di bawah sama dengan bagian "Reproduksi penuh kasus tim" pada `README.md`:
+
+```bash
+git clone https://github.com/rozakramdani/capstone-dw-2026-k21-kadalterbang.git && cd capstone-dw-2026-k21-kadalterbang
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python unduh_data.py --kasus 21
+python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
+```
+
+Keterbatasan yang tersisa: arsip WDI 142 rilis dan benchmark Pandas vs DuckDB/Dask belum memiliki
+hasil yang dapat dilaporkan; tarik ulang API independen dari snapshot juga belum didokumentasikan.
+`docs/data-dictionary.md` masih berupa kerangka untuk Silver dan sebagian keluaran Gold sehingga
+perlu dilengkapi dari skema aktual. Validasi 10 aturan adalah pemeriksaan buatan proyek, bukan
+validasi Pandera/Great Expectations.
 
 ## Pembagian kerja
 
 Pembagian berikut mengikuti `portofolio.md`; tanggung jawab komponen dan tugas sampingan dicatat
 terpisah.
 
-| Anggota | NIM | Komponen | Tugas sampingan |
-|---|---:|---|---|
-| Rozak Ramdani | 124450100 | Ekstraksi dan lineage | Koordinator |
-| Danil Nur Fadillah | 124450103 | Profil dan pembersihan | Penjaga Data & Evaluasi |
-| Muhammad Daffa Arrafi | 124450120 | Transformasi dan panel | Integrator |
-| Ahmad Bimo Akbar Arkana Putra | 124450113 | Integrasi, penyimpanan, dan skala | Analis Utama |
-| Andra Ilham Bintang | 124450060 | Integrasi, penyimpanan, dan skala | Analis Utama |
-| Layina Ropiqo | 124450016 | Validasi dan dokumentasi | Reproduksi & Demo |
+| Anggota | NIM | Komponen | Tugas sampingan | Bagian laporan yang ditulis/disumbangkan |
+|---|---:|---|---|---|
+| Rozak Ramdani | 124450100 | Ekstraksi dan lineage; tabel nasional Gold | Koordinator | Data dan lineage; sumber angka tabel nasional dan langkah reproduksi |
+| Danil Nur Fadillah | 124450103 | Profil, anomali, dan pembersihan Silver | Penjaga Data & Evaluasi | Masalah data dan penanganannya; profil, anomali, duplikasi, dan pemilihan snapshot |
+| Muhammad Daffa Arrafi | 124450120 | Transformasi dan panel Gold | Integrator | Masalah data dan penanganannya; kelengkapan/pemisahan panel dan keputusan pemilihan Gold |
+| Ahmad Bimo Akbar Arkana Putra | 124450113 | Penyimpanan SQL dan rekonsiliasi | Analis Utama | Integrasi dan rekonsiliasi; kategori selisih dan batas interpretasi |
+| Andra Ilham Bintang | 124450060 | Penyimpanan SQL dan dokumentasi integrasi | Analis Utama | Data dan lineage (penyimpanan SQL), integrasi, keterbatasan, dan pembagian kerja |
+| Layina Ropiqo | 124450016 | Validasi Silver/Gold dan dokumentasi | Reproduksi & Demo | Validasi dan reproduksibilitas; aturan pemeriksaan dan hasil uji |
